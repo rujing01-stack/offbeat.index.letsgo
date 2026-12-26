@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Private Studio: Block Search Engine Indexing -->
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title>오프비트 인덱스 스튜디오 (OFFBEAT INDEX STUDIO)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Webfonts with CORS enabled for crisp native Canvas rendering -->
+  <link rel="stylesheet" as="style" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" crossorigin="anonymous" />
+
+  <style>
+    :root {
+      --ui-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "SF Pro Display", "Pretendard", sans-serif;
+      --mono-font: "SF Mono", ui-monospace, Menlo, "JetBrains Mono", Monaco, monospace;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: var(--ui-font);
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-color: #09090B;
+      color: #F4F4F5;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .font-mono-ui {
+      font-family: var(--mono-font);
+    }
+
+    /* Archive Lock Screen Background */
+    .lock-screen-bg {
+      background-color: #0B0C10;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Native 1080x1350 Canvas scaled cleanly for 4:5 Live Preview */
+    #cardCanvas {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 4 / 5;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.09);
+      background: #F2F1EC;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500/30">
+
+  <!-- =========================================================
+       PRIVATE ARCHIVE PIN LOCK SCREEN OVERLAY
+       ========================================================= -->
+  <div id="lockOverlay" class="fixed inset-0 z-50 lock-screen-bg flex items-center justify-center p-4 transition-opacity duration-300">
+    <div id="lockCard" class="w-full max-w-sm bg-[#14161C] border border-zinc-800 rounded-3xl p-7 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-full flex items-center justify-between text-[10px] font-mono-ui text-zinc-500 border-b border-dashed border-zinc-800 pb-3 mb-5">
+          <span>ACCESS: RESTRICTED</span>
+          <span>@OFFBEAT.INDEX</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-[#2447FF] text-white flex items-center justify-center mb-4 shadow-[0_0_28px_rgba(36,71,255,0.45)]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <span class="inline-block px-2.5 py-0.5 text-[10px] font-mono-ui font-bold tracking-widest uppercase bg-blue-500/15 text-blue-300 mb-2 rounded-sm">
+          OFFBEAT INDEX · 2026 EDITION
+        </span>
+        <h1 class="text-lg font-black tracking-tight text-white">오프비트 인덱스 스튜디오</h1>
+        <p class="text-xs text-zinc-400 mt-1">비밀번호를 입력해 아카이브 잠금을 해제하세요.</p>
+      </div>
+
+      <form id="lockForm" class="flex flex-col gap-3.5" autocomplete="off">
+        <div class="relative">
+          <!-- Standard alphanumeric password input (NO numeric-only inputmode) -->
+          <input
+            id="pinInput"
+            type="password"
+            placeholder="비밀번호 입력"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            class="w-full pl-4 pr-11 py-3 text-sm font-bold tracking-[0.18em] text-center bg-[#0B0C10] border border-zinc-800 focus:border-blue-500 text-white rounded-2xl outline-none transition placeholder:tracking-normal placeholder:font-medium placeholder:text-zinc-500"
+          />
+          <button
+            type="button"
+            id="btnTogglePinVis"
+            title="비밀번호 보기/숨기기"
+            class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+          </button>
+        </div>
+
+        <p id="pinError" class="hidden text-center text-xs font-semibold text-rose-400">
+          비밀번호가 올바르지 않습니다. 다시 확인해 주세요.
+        </p>
+
+        <label class="flex items-center justify-center gap-2 text-xs text-zinc-400 cursor-pointer select-none py-1">
+          <input id="chkRememberDevice" type="checkbox" checked class="w-4 h-4 rounded accent-blue-500 cursor-pointer" />
+          <span>이 기기에서 잠금 해제 유지</span>
+        </label>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-2xl bg-white hover:bg-zinc-200 text-zinc-950 text-sm font-extrabold tracking-tight transition cursor-pointer shadow-lg"
+        >
+          잠금 해제
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       STUDIO APP WRAPPER
+       ========================================================= -->
+  <div id="studioApp" class="min-h-screen flex flex-col blur-md opacity-0 pointer-events-none select-none transition-all duration-300">
+
+    <!-- Top Action Bar -->
+    <header class="sticky top-0 z-30 bg-[#09090B]/92 backdrop-blur-md border-b border-zinc-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="px-2.5 py-1 bg-[#2447FF] text-white text-[11px] font-mono-ui font-extrabold tracking-tight shrink-0 rounded-md">
+            OFFBEAT.INDEX
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-zinc-100 truncate">
+              오프비트 인덱스 스튜디오 <span class="text-emerald-400 text-[11px] font-mono-ui font-semibold ml-1.5 hidden md:inline">● 1080×1350 NATIVE CANVAS</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button id="btnCopyPrompt" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 transition cursor-pointer">
+            📋 AI 프롬프트 복사
+          </button>
+          <button id="btnOpenJsonModal" class="px-3 py-1.5 rounded-full text-xs font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/35 transition cursor-pointer">
+            ⚡ JSON 원클릭 불러오기
+          </button>
+          <button id="btnExportCurrentTop" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 transition cursor-pointer">
+            💾 현재 1장 PNG
+          </button>
+          <button id="btnExportZipTop" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white hover:bg-zinc-200 text-zinc-950 transition cursor-pointer">
+            📦 5장 ZIP 한 번에 저장
+          </button>
+          <button id="btnManualLock" title="스튜디오 잠금" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 hover:bg-rose-950/60 text-zinc-400 hover:text-rose-300 border border-zinc-800 hover:border-rose-800/60 transition cursor-pointer">
+            🔒 잠금
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split-Screen Studio -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Preview Canvas + Smart Production Helper Panels -->
+      <section class="lg:col-span-6 flex flex-col gap-5">
+
+        <!-- Slide Selector Tabs (01 표지 ~ 05 아카이브) -->
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-2">
+          <div class="grid grid-cols-5 gap-1.5" id="previewSlideTabs"></div>
+        </div>
+
+        <!-- Live Native 1080x1350 Canvas Stage -->
+        <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-3xl py-7 px-4 flex flex-col items-center justify-center relative">
+          <button id="btnPrev" title="이전 슬라이드" class="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 items-center justify-center text-zinc-300 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button id="btnNext" title="다음 슬라이드" class="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 items-center justify-center text-zinc-300 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <!-- 100% Native 1080x1350 Canvas -->
+          <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <button id="btnExportCurrentBottom" class="px-4 py-2 rounded-full text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 transition cursor-pointer">
+              💾 현재 1장 PNG
+            </button>
+            <button id="btnExportZipBottom" class="px-5 py-2 rounded-full text-xs font-extrabold bg-white hover:bg-zinc-200 text-zinc-950 transition cursor-pointer shadow-lg">
+              📦 5장 ZIP 한 번에 저장
+            </button>
+          </div>
+          <div class="mt-3 flex items-center gap-2 text-[11px] font-mono-ui text-zinc-500">
+            <span>NATIVE <strong class="text-zinc-300">1080×1350px</strong></span>
+            <span>·</span>
+            <span class="text-emerald-400/90">미리보기 = 저장 PNG 100% 동일</span>
+          </div>
+        </div>
+
+        <!-- SMART HELPER PANEL (a): Instagram Caption -->
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold text-zinc-200">📝 인스타 캡션</h2>
+            <button id="btnCopyCaption" class="px-3 py-1 rounded-full text-[11px] font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition cursor-pointer">
+              📋 캡션 복사
+            </button>
+          </div>
+          <textarea
+            id="inputCaption"
+            rows="5"
+            class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-zinc-950 border border-zinc-800 focus:border-zinc-500 text-zinc-200 rounded-xl outline-none transition resize-y leading-relaxed"
+            placeholder="인스타그램 업로드용 캡션과 해시태그..."
+          ></textarea>
+        </div>
+
+        <!-- SMART HELPER PANEL (b): References & Original Sites -->
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold text-zinc-200">🔗 참고 출처 & 원문 사이트</h2>
+            <span class="text-[11px] font-mono-ui text-zinc-500" id="refCountBadge">0 LINKS</span>
+          </div>
+          <div id="referencesList" class="flex flex-col gap-2.5"></div>
+        </div>
+
+        <!-- SMART HELPER PANEL (c): End-Slide Media & Reference Image Guide -->
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold text-zinc-200">🎬 마지막 장 추천 미디어 & 참고 이미지 가이드</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-ui font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">
+              BONUS SLIDE · REELS
+            </span>
+          </div>
+          <div id="mediaGuidePanel" class="flex flex-col gap-4"></div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Metadata, 12 Editorial Palettes, Style Controls & Live Slide Editor -->
+      <section class="lg:col-span-6 flex flex-col gap-5">
+
+        <!-- 1. Archive Metadata & 12 Curated 2026 Editorial Color Palettes -->
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-[11px] font-mono-ui font-bold uppercase tracking-widest text-zinc-400">Archive Metadata & 2026 Palettes</h2>
+            <button id="btnResetDefault" class="text-[11px] text-zinc-500 hover:text-zinc-300 underline cursor-pointer">
+              기본 샘플 복원
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">FILE NO. (좌측 상단)</label>
+              <input id="inputFileNo" type="text" class="w-full px-3 py-2 text-xs font-mono-ui font-semibold bg-zinc-950 border border-zinc-800 focus:border-zinc-500 text-zinc-100 rounded-xl outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">ORIGIN (우측 상단)</label>
+              <input id="inputOrigin" type="text" class="w-full px-3 py-2 text-xs font-mono-ui font-semibold bg-zinc-950 border border-zinc-800 focus:border-zinc-500 text-zinc-100 rounded-xl outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">카테고리 태그 (표지)</label>
+              <input id="inputTag" type="text" class="w-full px-3 py-2 text-xs font-mono-ui font-semibold bg-zinc-950 border border-zinc-800 focus:border-zinc-500 text-zinc-100 rounded-xl outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">인스타 핸들 (하단)</label>
+              <input id="inputHandle" type="text" class="w-full px-3 py-2 text-xs font-mono-ui font-semibold bg-zinc-950 border border-zinc-800 focus:border-zinc-500 text-zinc-100 rounded-xl outline-none transition" />
+            </div>
+          </div>
+
+          <!-- 12 Curated 2026 Editorial Color Themes with 3-Dot Swatch Preview -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-[11px] font-medium text-zinc-400">12가지 2026 에디토리얼 컬러 테마</label>
+              <span class="text-[10px] font-mono-ui text-zinc-500">BG · ACCENT · INK</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="themeButtons"></div>
+          </div>
+
+          <!-- Custom Color Pickers (BG, Accent, Ink) + 4 Textures + 3 Font Moods -->
+          <div class="pt-4 border-t border-zinc-800/80 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="inputCustomBg" type="color" value="#F2F1EC" class="w-7 h-7 rounded-lg bg-transparent border border-zinc-700 cursor-pointer p-0.5" />
+                  <span class="text-xs font-semibold text-zinc-300">배경색</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="inputCustomAccent" type="color" value="#2447FF" class="w-7 h-7 rounded-lg bg-transparent border border-zinc-700 cursor-pointer p-0.5" />
+                  <span class="text-xs font-semibold text-zinc-300">포인트색</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="inputCustomInk" type="color" value="#141413" class="w-7 h-7 rounded-lg bg-transparent border border-zinc-700 cursor-pointer p-0.5" />
+                  <span class="text-xs font-semibold text-zinc-300">텍스트색</span>
+                </label>
+              </div>
+              <button id="btnResetColors" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-950 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 transition cursor-pointer">
+                색상 초기화
+              </button>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold text-zinc-200 mb-1.5">배경 질감 (Canvas 직접 렌더링)</div>
+              <div class="grid grid-cols-4 gap-1.5" id="textureButtons">
+                <button data-texture="none" class="tex-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer">없음</button>
+                <button data-texture="grain" class="tex-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer">페이퍼 그레인</button>
+                <button data-texture="grid" class="tex-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer">미세 그리드</button>
+                <button data-texture="dots" class="tex-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer">도트 매트릭스</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold text-zinc-200 mb-1.5">타이포 무드</div>
+              <div class="grid grid-cols-3 gap-1.5" id="fontButtons">
+                <button data-font="sans" class="font-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer">애플 기본</button>
+                <button data-font="mono" class="font-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer">모노 강조</button>
+                <button data-font="serif" class="font-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer">세리프 믹스</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Live Text Editor for Current Slide -->
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <h2 class="text-[11px] font-mono-ui font-bold uppercase tracking-widest text-zinc-400">Slide Editor</h2>
+              <span id="editorSlideBadge" class="text-[11px] font-mono-ui font-bold px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-200">01 표지</span>
+            </div>
+            <span class="text-[11px] text-zinc-400 bg-zinc-950 border border-zinc-800 px-2 py-0.5 rounded-md">
+              <code class="text-blue-400">**단어**</code> 강조
+            </span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1 mb-4" id="editorSlideTabs"></div>
+          <div id="editorFields" class="flex flex-col gap-3.5"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       JSON ONE-CLICK IMPORT MODAL
+       ========================================================= -->
+  <div id="jsonModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100">⚡ JSON 원클릭 불러오기</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">5장 카드뉴스·캡션·출처·미디어 가이드 JSON을 붙여넣으세요. (```json 자동 제거)</p>
+        </div>
+        <button id="btnCloseJsonModal" class="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <textarea
+        id="jsonTextarea"
+        rows="11"
+        placeholder='{ "fileNo": "FILE NO. 014", "origin": "ORIGIN: LONDON", "tag": "SUBCULTURE · TREND", "cards": [ ... ], "sources": [ ... ], "mediaGuide": { ... } }'
+        class="w-full p-3.5 text-xs font-mono-ui bg-zinc-950 border border-zinc-800 focus:border-blue-500 text-zinc-200 rounded-2xl outline-none resize-none mb-3"
+      ></textarea>
+
+      <p id="jsonError" class="hidden text-xs text-rose-400 font-medium mb-3"></p>
+
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button id="btnPasteAndApply" class="px-4 py-2 rounded-full text-xs font-bold bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/35 transition cursor-pointer">
+          📋 클립보드에서 바로 붙여넣기 & 적용
+        </button>
+        <button id="btnApplyJson" class="px-5 py-2 rounded-full text-xs font-extrabold bg-white hover:bg-zinc-200 text-zinc-950 transition cursor-pointer">
+          적용하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-zinc-100 text-zinc-950 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+    <span id="toastIcon">✓</span>
+    <span id="toastMsg">완료되었습니다.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 🔒 PRIVATE STUDIO PIN & STORAGE KEYS
+    // =========================================================================
+    const STUDIO_PIN = "gksdurud";
+    const STORAGE_KEY = "offbeat_index_studio_2026_v4";
+    const UNLOCK_KEY = "offbeat_index_unlocked_v2";
+
+    // =========================================================================
+    // 🎨 12 CURATED 2026 EDITORIAL COLOR PALETTES
+    // =========================================================================
+    const THEMES = [
+      {
+        id: 'electric-archive', name: 'Electric Archive',
+        bg: '#F2F1EC', ink: '#141413', muted: '#75746E',
+        accent: '#2447FF', badgeText: '#FFFFFF',
+        cardBg: '#E6E9F4', border: '#D5D8E6', lineColor: 'rgba(20,20,19,0.22)'
+      },
+      {
+        id: 'butter-espresso', name: 'Butter & Espresso',
+        bg: '#FBF5DE', ink: '#2A1D17', muted: '#7A685D',
+        accent: '#C84B31', badgeText: '#FFFFFF',
+        cardBg: '#F2E7C4', border: '#E2D3A8', lineColor: 'rgba(42,29,23,0.22)'
+      },
+      {
+        id: 'chrome-acid', name: 'Chrome Acid',
+        bg: '#E6E8EC', ink: '#111317', muted: '#5F6673',
+        accent: '#C8FF00', badgeText: '#111317',
+        cardBg: '#D8DCE3', border: '#C4C9D4', lineColor: 'rgba(17,19,23,0.22)'
+      },
+      {
+        id: 'cherry-oat', name: 'Cherry & Oat',
+        bg: '#F4EFEA', ink: '#1C1917', muted: '#78716C',
+        accent: '#9E1B32', badgeText: '#FFFFFF',
+        cardBg: '#ECE1DF', border: '#DECBC8', lineColor: 'rgba(28,25,23,0.22)'
+      },
+      {
+        id: 'matcha-editorial', name: 'Matcha Editorial',
+        bg: '#EFF2E9', ink: '#1A261E', muted: '#647368',
+        accent: '#3A7D44', badgeText: '#FFFFFF',
+        cardBg: '#E2E9D8', border: '#CEDAC0', lineColor: 'rgba(26,38,30,0.22)'
+      },
+      {
+        id: 'olive-tangerine', name: 'Olive & Tangerine',
+        bg: '#EAE7DF', ink: '#1E231B', muted: '#6C6E63',
+        accent: '#FF5A1F', badgeText: '#FFFFFF',
+        cardBg: '#DFDBD0', border: '#CFCAC0', lineColor: 'rgba(30,35,27,0.22)'
+      },
+      {
+        id: 'seoul-midnight', name: 'Seoul Midnight',
+        bg: '#111216', ink: '#F3F3EE', muted: '#8D919E',
+        accent: '#7B8CFF', badgeText: '#111216',
+        cardBg: '#1B1D24', border: '#2A2D38', lineColor: 'rgba(243,243,238,0.22)'
+      },
+      {
+        id: 'noir-crimson', name: 'Noir Crimson',
+        bg: '#131112', ink: '#F5F2EE', muted: '#8E8683',
+        accent: '#FF3B30', badgeText: '#FFFFFF',
+        cardBg: '#1F1B1D', border: '#302A2C', lineColor: 'rgba(245,242,238,0.22)'
+      },
+      {
+        id: 'klein-night', name: 'Klein Night',
+        bg: '#0B132B', ink: '#F6F8FC', muted: '#8D99AE',
+        accent: '#00E5FF', badgeText: '#0B132B',
+        cardBg: '#14213D', border: '#22355C', lineColor: 'rgba(246,248,252,0.22)'
+      },
+      {
+        id: 'lilac-chrome', name: 'Lilac Chrome',
+        bg: '#F1EEF7', ink: '#1C1629', muted: '#736B84',
+        accent: '#6E3AFF', badgeText: '#FFFFFF',
+        cardBg: '#E5DFF2', border: '#D3C9E8', lineColor: 'rgba(28,22,41,0.22)'
+      },
+      {
+        id: 'mocha-sky', name: 'Mocha & Sky',
+        bg: '#EFE8E1', ink: '#2B211C', muted: '#7D6E65',
+        accent: '#2575FC', badgeText: '#FFFFFF',
+        cardBg: '#E4DCD3', border: '#D4C8BC', lineColor: 'rgba(43,33,28,0.22)'
+      },
+      {
+        id: 'monocle-sand', name: 'Monocle Sand',
+        bg: '#F3ECE1', ink: '#161616', muted: '#746E66',
+        accent: '#125B3C', badgeText: '#FFFFFF',
+        cardBg: '#E8DFD1', border: '#D8CCB9', lineColor: 'rgba(22,22,22,0.22)'
+      }
+    ];
+
+    const FONT_STACKS = {
+      sans: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "SF Pro Display", "Pretendard", sans-serif',
+      mono: '"SF Mono", ui-monospace, Menlo, "JetBrains Mono", monospace',
+      serif: '"Noto Serif KR", Georgia, serif'
+    };
+    const MONO_FONT = '"SF Mono", ui-monospace, Menlo, "JetBrains Mono", monospace';
+    const PAGE_LABELS = ['01 표지', '02 현지 상황', '03 뜨는 이유', '04 시사점', '05 아카이브'];
+
+    // =========================================================================
+    // 📦 DEFAULT STATE (FILE NO. 014 / ORIGIN: LONDON)
+    // =========================================================================
+    function getDefaultState() {
+      return {
+        handle: '@offbeat.index',
+        themeId: 'electric-archive',
+        customBg: '',
+        customAccent: '',
+        customInk: '',
+        texture: 'grain',
+        fontMood: 'sans',
+        activeIndex: 0,
+        fileNo: 'FILE NO. 014',
+        origin: 'ORIGIN: LONDON',
+        tag: 'SUBCULTURE · TREND',
+        cards: [
+          {
+            page: 1,
+            type: 'cover',
+            headline: '영국 Z세대가\n스마트폰 대신\n2G 폴더폰을 쓰는 이유',
+            subtext: '도파민 디톡스를 넘어 새로운 힙의 상징이 된 덤폰(Dumbphone) 열풍을 1분 만에 요약했어요.',
+            hook: 'UK GEN Z · DUMBPHONE WAVE'
+          },
+          {
+            page: 2,
+            type: 'what',
+            badge: 'WHAT · 현지 상황',
+            title: '런던의 금요일 밤,\n스마트폰을 집에 두고 나온다',
+            body: '최근 1년 사이 영국 런던 소호와 쇼디치의 클럽, 카페에서는 **16~24세 Z세대**가 최신 아이폰 대신 통화와 문자만 되는 **2G 폴더폰(덤폰)**을 꺼내는 풍경이 흔해졌어요.\n\n주말이나 오프라인 모임에 나갈 때 스마트폰을 아예 집에 두고, 노키아 구형이나 미니멀 폰을 **세컨드 폰**으로 챙겨 나오는 방식이 하나의 힙한 라이프스타일로 자리 잡은 셈이죠.',
+            callout: '핵심 팩트: 영국 내 2G 폴더폰 판매량은 최근 1년 만에 약 2배 가까이 급증했어요.'
+          },
+          {
+            page: 3,
+            type: 'why',
+            badge: 'WHY · 뜨는 이유',
+            title: '단순한 복고가 아닌\n3가지 현실적 배경',
+            points: [
+              { label: '알고리즘 피로감의 한계', desc: '하루 평균 6시간 넘는 숏폼 소비에 지쳐, 의지력 대신 **물리적 차단**을 택하고 있어요.' },
+              { label: '저화질 카메라의 힙함', desc: '보정 없는 **200만 화소 폴더폰 사진**이 오히려 인스타그램에서 가장 감도 높은 룩으로 소비됩니다.' },
+              { label: '오프라인 몰입의 가치', desc: '공연장이나 모임에서 화면을 보지 않고 **지금 이 순간**에 집중하는 태도가 쿨하게 여겨져요.' }
+            ]
+          },
+          {
+            page: 4,
+            type: 'insight',
+            badge: 'INSIGHT · 한국 시사점',
+            title: '한국 2030 시장에\n던지는 3가지 힌트',
+            bullets: [
+              '**디지털 디톡스 소비:** 스마트폰을 잠그는 앱이나 오프라인 전용 모임(폰 프리 카페) 수요가 커질 가능성이 높아요.',
+              '**세컨드 디바이스화:** 메인 폰을 버리기보다 주말·여행용 **서브 기기**로 구형 디카·폴더폰을 챙기는 흐름이 이어집니다.',
+              '**브랜드 경험의 전환:** 온라인 노출보다 오프라인에서 손에 잡히는 **아날로그 굿즈**가 더 강한 팬덤을 만들어요.'
+            ]
+          },
+          {
+            page: 5,
+            type: 'archive',
+            badge: 'ARCHIVE NOTE',
+            title: '가장 힙한 연결은\n잠시 연결을 끊는 것',
+            body: '기술이 발전할수록 역설적으로 **불편함과 여백**이 새로운 럭셔리가 되고 있어요. 다음 트렌드 리서치나 기획 레퍼런스가 필요할 때, 이 아카이브를 저장해 두고 꺼내 보세요.',
+            question: '여러분은 주말 하루만 스마트폰 대신 2G 폴더폰으로 지내볼 의향이 있으신가요?',
+            sourceLine: 'REF: THE GUARDIAN · BBC NEWS · DAZED'
+          }
+        ],
+        caption: `영국 런던 Z세대 사이에서 통화와 문자만 되는 2G 폴더폰(덤폰)이 새로운 힙의 상징으로 떠오르고 있어요.\n단순한 Y2K 복고가 아니라, 끝없는 알고리즘에서 벗어나려는 현실적인 선택인 셈이죠.\n\n여러분은 주말 하루만 스마트폰 없이 2G 폰으로 지내볼 수 있을 것 같나요? 댓글로 남겨주세요!\n\n#오프비트인덱스 #해외트렌드 #Z세대트렌드 #덤폰 #디지털디톡스 #트렌드아카이브`,
+        sources: [
+          { name: 'The Guardian — Why Gen Z is turning to dumbphones', url: 'https://www.theguardian.com/technology/dumbphones' },
+          { name: 'BBC News — Nokia flip phones make a comeback in UK', url: 'https://www.bbc.com/news/technology' },
+          { name: 'Dazed — Inside London’s offline club culture', url: 'https://www.dazeddigital.com' }
+        ],
+        mediaGuide: {
+          tip: '6번째 보너스 슬라이드나 릴스 도입부에 런던 Z세대가 클럽·카페에서 실제로 2G 폴더폰을 꺼내 사진을 찍는 숏폼, 또는 200만 화소 폴더폰 사진과 아이폰 사진을 나란히 비교하는 비주얼을 넣으면 저장률이 확 올라갑니다.',
+          videoKeywords: [
+            'Gen Z dumbphone London vlog',
+            'Nokia flip phone aesthetic TikTok',
+            'Offline club London phone free'
+          ],
+          imageKeywords: [
+            'Y2K flip phone aesthetic',
+            'vintage Nokia flip phone hand',
+            '2G flip phone camera quality'
+          ],
+          aiImagePrompt: 'Editorial documentary photography of a Gen Z hand holding a vintage silver 2G flip phone inside a dimly lit London indie cafe, subtle film grain, flash photography aesthetic, cool neutral tones with electric cobalt blue accent, 4:5 vertical ratio, Dazed magazine style'
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          cards: Array.isArray(parsed.cards) && parsed.cards.length === 5 ? parsed.cards : def.cards,
+          sources: Array.isArray(parsed.sources) ? parsed.sources : def.sources,
+          mediaGuide: parsed.mediaGuide && typeof parsed.mediaGuide === 'object' ? { ...def.mediaGuide, ...parsed.mediaGuide } : def.mediaGuide
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 🛠️ COLOR, TEXTURE & UI UTILITIES
+    // =========================================================================
+    function hexToRgb(hex) {
+      const clean = (hex || '').replace('#', '');
+      if (clean.length !== 6) return { r: 242, g: 241, b: 236 };
+      return {
+        r: parseInt(clean.substring(0, 2), 16),
+        g: parseInt(clean.substring(2, 4), 16),
+        b: parseInt(clean.substring(4, 6), 16)
+      };
+    }
+
+    function getLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function getContrastText(hex) {
+      return getLuminance(hex) > 0.60 ? '#111317' : '#FFFFFF';
+    }
+
+    function shiftColor(hex, delta) {
+      const { r, g, b } = hexToRgb(hex);
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      return `rgb(${clamp(r + delta)}, ${clamp(g + delta)}, ${clamp(b + delta)})`;
+    }
+
+    function rgbaFromHex(hex, alpha) {
+      const { r, g, b } = hexToRgb(hex);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getActiveTheme() {
+      const base = THEMES.find(t => t.id === state.themeId) || THEMES[0];
+      const bg = state.customBg || base.bg;
+      const accent = state.customAccent || base.accent;
+      const isDark = getLuminance(bg) < 0.45;
+      const ink = state.customInk || (state.customBg ? (isDark ? '#F3F3EE' : '#141413') : base.ink);
+      const muted = state.customInk
+        ? rgbaFromHex(ink, 0.62)
+        : (state.customBg ? (isDark ? '#8D919E' : '#75746E') : base.muted);
+      const badgeText = state.customAccent ? getContrastText(accent) : base.badgeText;
+      const cardBg = state.customBg ? (isDark ? shiftColor(bg, 14) : shiftColor(bg, -11)) : base.cardBg;
+      const border = state.customBg ? (isDark ? shiftColor(bg, 28) : shiftColor(bg, -24)) : base.border;
+      const lineColor = (state.customBg || state.customInk) ? rgbaFromHex(ink, 0.22) : base.lineColor;
+      const textureColor = isDark ? 'rgba(255,255,255,0.045)' : 'rgba(20,20,19,0.045)';
+
+      return {
+        ...base,
+        bg,
+        ink,
+        muted,
+        accent,
+        badgeText,
+        cardBg,
+        border,
+        lineColor,
+        textureColor,
+        isDark
+      };
+    }
+
+    function getFontFamily(isHeading = false) {
+      if (state.fontMood === 'serif' && isHeading) return FONT_STACKS.serif;
+      if (state.fontMood === 'mono' && isHeading) return FONT_STACKS.mono;
+      return FONT_STACKS.sans;
+    }
+
+    // Deterministic subtle paper grain tile
+    const grainTile = (() => {
+      const c = document.createElement('canvas');
+      c.width = 180;
+      c.height = 180;
+      const g = c.getContext('2d');
+      const img = g.createImageData(180, 180);
+      let seed = 4219;
+      for (let i = 0; i < img.data.length; i += 4) {
+        seed = (seed * 16807) % 2147483647;
+        const v = (seed & 1) ? 255 : 0;
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 8;
+      }
+      g.putImageData(img, 0, 0);
+      return c;
+    })();
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✓') {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      el.classList.remove('hidden', 'toast-show');
+      void el.offsetWidth;
+      el.classList.add('toast-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 🎨 100% NATIVE HTML5 CANVAS 2D ARCHIVE DOSSIER RENDERER (1080 × 1350)
+    // =========================================================================
+    function drawCenteredText(ctx, text, cx, cy, font, color) {
+      ctx.save();
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      const m = ctx.measureText(text);
+      if (typeof m.actualBoundingBoxAscent === 'number' && typeof m.actualBoundingBoxDescent === 'number') {
+        ctx.textBaseline = 'alphabetic';
+        const baselineY = cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+        ctx.fillText(text, cx, baselineY);
+      } else {
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, cx, cy);
+      }
+      ctx.restore();
+    }
+
+    function drawSharpBadge(ctx, x, y, text, opts) {
+      const { font, bg, color, padX = 26, height = 54 } = opts;
+      ctx.save();
+      ctx.font = font;
+      const w = Math.ceil(ctx.measureText(text).width + padX * 2);
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, height);
+      drawCenteredText(ctx, text, x + w / 2, y + height / 2, font, color);
+      ctx.restore();
+      return w;
+    }
+
+    function drawDashedLine(ctx, x1, y, x2, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBarcode(ctx, x, y, height, color, seedText) {
+      ctx.save();
+      ctx.fillStyle = color;
+      let hash = 2166136261;
+      const str = String(seedText || 'OFFBEAT');
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const widths = [6, 3, 2, 7, 3, 4, 2, 8, 3, 2, 5, 3, 6, 2, 4, 7, 2, 3, 6, 3, 2, 5, 4, 2, 7, 3, 3, 6];
+      let curX = x;
+      for (let i = 0; i < widths.length; i++) {
+        const w = widths[(i + Math.abs(hash % 7)) % widths.length];
+        if (i % 2 === 0) ctx.fillRect(curX, y, w, height);
+        curX += w + 3;
+      }
+      ctx.restore();
+    }
+
+    function parseRichSegments(text) {
+      const segments = [];
+      const regex = /\*\*(.+?)\*\*/g;
+      let lastIndex = 0;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          segments.push({ text: text.slice(lastIndex, match.index), accent: false });
+        }
+        segments.push({ text: match[1], accent: true });
+        lastIndex = regex.lastIndex;
+      }
+      if (lastIndex < text.length) {
+        segments.push({ text: text.slice(lastIndex), accent: false });
+      }
+      return segments;
+    }
+
+    function layoutRichText(ctx, text, maxWidth, opts) {
+      const { regularFont, boldFont } = opts;
+      const rawLines = String(text || '').split('\n');
+      const wrappedLines = [];
+
+      for (const rawLine of rawLines) {
+        if (rawLine.trim() === '') {
+          wrappedLines.push([]);
+          continue;
+        }
+        const segments = parseRichSegments(rawLine);
+        const tokens = [];
+        for (const seg of segments) {
+          const parts = seg.text.match(/[A-Za-z0-9.,%?!:/'-]+|\s+|[^\sA-Za-z0-9]/g) || [];
+          for (const p of parts) {
+            tokens.push({ text: p, accent: seg.accent });
+          }
+        }
+
+        let currentLine = [];
+        let currentWidth = 0;
+
+        for (const tok of tokens) {
+          ctx.font = tok.accent ? boldFont : regularFont;
+          const tw = ctx.measureText(tok.text).width;
+
+          if (currentWidth + tw > maxWidth && currentLine.length > 0) {
+            wrappedLines.push(currentLine);
+            if (tok.text.trim() === '') {
+              currentLine = [];
+              currentWidth = 0;
+            } else {
+              currentLine = [tok];
+              currentWidth = tw;
+            }
+          } else {
+            currentLine.push(tok);
+            currentWidth += tw;
+          }
+        }
+        if (currentLine.length > 0) wrappedLines.push(currentLine);
+      }
+      return wrappedLines;
+    }
+
+    function drawRichText(ctx, text, x, y, maxWidth, opts) {
+      const { regularFont, boldFont, color, accentColor, lineHeight, emptyLineHeight = lineHeight * 0.55 } = opts;
+      const lines = layoutRichText(ctx, text, maxWidth, { regularFont, boldFont });
+      let curY = y;
+
+      ctx.save();
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      for (const line of lines) {
+        if (line.length === 0) {
+          curY += emptyLineHeight;
+          continue;
+        }
+        let curX = x;
+        let runText = '';
+        let runAccent = line[0].accent;
+
+        const flushRun = () => {
+          if (!runText) return;
+          ctx.font = runAccent ? boldFont : regularFont;
+          ctx.fillStyle = runAccent ? accentColor : color;
+          ctx.fillText(runText, curX, curY);
+          curX += ctx.measureText(runText).width;
+          runText = '';
+        };
+
+        for (const tok of line) {
+          if (tok.accent !== runAccent) {
+            flushRun();
+            runAccent = tok.accent;
+          }
+          runText += tok.text;
+        }
+        flushRun();
+        curY += lineHeight;
+      }
+
+      ctx.restore();
+      return curY;
+    }
+
+    function drawBackgroundTexture(ctx, W, H, theme) {
+      if (state.texture === 'none') return;
+      ctx.save();
+      if (state.texture === 'grain') {
+        const pat = ctx.createPattern(grainTile, 'repeat');
+        if (pat) {
+          ctx.fillStyle = pat;
+          ctx.fillRect(0, 0, W, H);
+        }
+      } else if (state.texture === 'grid') {
+        ctx.strokeStyle = theme.textureColor;
+        ctx.lineWidth = 2;
+        const step = 68;
+        ctx.beginPath();
+        for (let x = step; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+      } else if (state.texture === 'dots') {
+        ctx.fillStyle = theme.textureColor;
+        const step = 44;
+        for (let x = step / 2; x < W; x += step) {
+          for (let y = step / 2; y < H; y += step) {
+            ctx.beginPath();
+            ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Master 1080x1350 Archive Dossier Renderer
+     */
+    function renderSlideToCanvas(canvas, slideIndex) {
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1350;
+      const PAD_X = 76;
+      const CONTENT_W = W - PAD_X * 2;
+      const theme = getActiveTheme();
+      const card = state.cards[slideIndex];
+      const total = state.cards.length;
+      const headFont = getFontFamily(true);
+      const bodyFont = getFontFamily(false);
+
+      // 1. Background & Texture
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, W, H);
+      drawBackgroundTexture(ctx, W, H, theme);
+
+      // 2. Top Metadata Header
+      const metaY = 82;
+      ctx.save();
+      ctx.font = `700 28px ${MONO_FONT}`;
+      ctx.fillStyle = theme.ink;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText((state.fileNo || 'FILE NO. 014').toUpperCase(), PAD_X, metaY);
+
+      ctx.textAlign = 'right';
+      ctx.fillText((state.origin || 'ORIGIN: LONDON').toUpperCase(), W - PAD_X, metaY);
+      ctx.restore();
+
+      drawDashedLine(ctx, PAD_X, 134, W - PAD_X, theme.lineColor);
+
+      // 3. Bottom Footer
+      const footerDashY = H - 156;
+      drawDashedLine(ctx, PAD_X, footerDashY, W - PAD_X, theme.lineColor);
+      drawBarcode(ctx, PAD_X, footerDashY + 34, 62, theme.ink, state.fileNo);
+
+      ctx.save();
+      ctx.font = `600 28px ${MONO_FONT}`;
+      ctx.fillStyle = theme.ink;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'right';
+      const pageStr = `0${slideIndex + 1} / 0${total}`;
+      const handleStr = state.handle || '@offbeat.index';
+      ctx.fillText(`${handleStr}   ${pageStr}`, W - PAD_X, footerDashY + 65);
+      ctx.restore();
+
+      // 4. Main Content Area (5-Slide Editorial Magazine Layout)
+      if (card.type === 'cover') {
+        let y = 286;
+
+        drawSharpBadge(ctx, PAD_X, y, (state.tag || 'SUBCULTURE · TREND').toUpperCase(), {
+          font: `800 28px ${MONO_FONT}`,
+          bg: theme.accent,
+          color: theme.badgeText,
+          padX: 28,
+          height: 58
+        });
+        y += 108;
+
+        y = drawRichText(ctx, card.headline || '', PAD_X, y, CONTENT_W, {
+          regularFont: `900 84px ${headFont}`,
+          boldFont: `900 84px ${headFont}`,
+          color: theme.ink,
+          accentColor: theme.accent,
+          lineHeight: 112
+        });
+        y += 40;
+
+        y = drawRichText(ctx, card.subtext || '', PAD_X, y, CONTENT_W - 16, {
+          regularFont: `500 40px ${bodyFont}`,
+          boldFont: `700 40px ${bodyFont}`,
+          color: theme.muted,
+          accentColor: theme.accent,
+          lineHeight: 62
+        });
+
+        // Subtle Decorative Accent Rule + Hook
+        const barY = footerDashY - 78;
+        ctx.save();
+        ctx.fillStyle = theme.accent;
+        ctx.fillRect(PAD_X, barY, 64, 8);
+        ctx.font = `700 24px ${MONO_FONT}`;
+        ctx.fillStyle = theme.muted;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        const hookLabel = (card.hook && card.hook.trim()) ? card.hook.toUpperCase() : 'SWIPE TO OPEN DOSSIER →';
+        ctx.fillText(hookLabel, PAD_X + 84, barY + 4);
+        ctx.restore();
+
+      } else if (card.type === 'what') {
+        // Slide 2: Natural Editorial Storytelling + Bottom Tinted Callout Box
+        let y = 192;
+        drawSharpBadge(ctx, PAD_X, y, (card.badge || 'WHAT · 현지 상황').toUpperCase(), {
+          font: `800 26px ${MONO_FONT}`,
+          bg: theme.accent,
+          color: theme.badgeText,
+          padX: 24,
+          height: 52
+        });
+        y += 88;
+
+        y = drawRichText(ctx, card.title || '', PAD_X, y, CONTENT_W, {
+          regularFont: `800 64px ${headFont}`,
+          boldFont: `900 64px ${headFont}`,
+          color: theme.ink,
+          accentColor: theme.accent,
+          lineHeight: 84
+        });
+        y += 44;
+
+        y = drawRichText(ctx, card.body || '', PAD_X, y, CONTENT_W, {
+          regularFont: `400 40px ${bodyFont}`,
+          boldFont: `700 40px ${bodyFont}`,
+          color: theme.ink,
+          accentColor: theme.accent,
+          lineHeight: 64,
+          emptyLineHeight: 38
+        });
+
+        const calloutText = card.callout || '';
+        if (calloutText) {
+          const calloutLines = layoutRichText(ctx, calloutText, CONTENT_W - 96, {
+            regularFont: `700 34px ${bodyFont}`,
+            boldFont: `800 34px ${bodyFont}`
+          });
+          const boxH = Math.max(124, calloutLines.length * 48 + 56);
+          const boxY = Math.min(footerDashY - boxH - 42, Math.max(y + 36, 940));
+
+          ctx.save();
+          ctx.fillStyle = theme.cardBg;
+          ctx.fillRect(PAD_X, boxY, CONTENT_W, boxH);
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD_X, boxY, CONTENT_W, boxH);
+          ctx.fillStyle = theme.accent;
+          ctx.fillRect(PAD_X, boxY, 12, boxH);
+          ctx.restore();
+
+          const blockH = calloutLines.length * 48;
+          drawRichText(ctx, calloutText, PAD_X + 46, boxY + (boxH - blockH) / 2 + 2, CONTENT_W - 96, {
+            regularFont: `700 34px ${bodyFont}`,
+            boldFont: `800 34px ${bodyFont}`,
+            color: theme.ink,
+            accentColor: theme.accent,
+            lineHeight: 48
+          });
+        }
+
+      } else if (card.type === 'why') {
+        // Slide 3: 3 Structured Point Cards
+        let y = 190;
+        drawSharpBadge(ctx, PAD_X, y, (card.badge || 'WHY · 뜨는 이유').toUpperCase(), {
+          font: `800 26px ${MONO_FONT}`,
+          bg: theme.accent,
+          color: theme.badgeText,
+          padX: 24,
+          height: 52
+        });
+        y += 84;
+
+        y = drawRichText(ctx, card.title || '', PAD_X, y, CONTENT_W, {
+          regularFont: `800 64px ${headFont}`,
+          boldFont: `900 64px ${headFont}`,
+          color: theme.ink,
+          accentColor: theme.accent,
+          lineHeight: 84
+        });
+        y += 40;
+
+        const points = (card.points || []).slice(0, 3);
+        const blockGap = 24;
+        points.forEach((pt, idx) => {
+          const descLines = layoutRichText(ctx, pt.desc || '', CONTENT_W - 72, {
+            regularFont: `400 34px ${bodyFont}`,
+            boldFont: `700 34px ${bodyFont}`
+          });
+          const blockH = Math.max(176, 86 + descLines.length * 50 + 30);
+
+          ctx.save();
+          ctx.fillStyle = theme.cardBg;
+          ctx.fillRect(PAD_X, y, CONTENT_W, blockH);
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(PAD_X, y, CONTENT_W, blockH);
+          ctx.restore();
+
+          const numW = drawSharpBadge(ctx, PAD_X + 34, y + 30, `0${idx + 1}`, {
+            font: `800 24px ${MONO_FONT}`,
+            bg: theme.accent,
+            color: theme.badgeText,
+            padX: 14,
+            height: 40
+          });
+
+          ctx.save();
+          ctx.font = `800 36px ${bodyFont}`;
+          ctx.fillStyle = theme.ink;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.fillText(pt.label || '', PAD_X + 34 + numW + 18, y + 50);
+          ctx.restore();
+
+          drawRichText(ctx, pt.desc || '', PAD_X + 34, y + 88, CONTENT_W - 68, {
+            regularFont: `400 34px ${bodyFont}`,
+            boldFont: `700 34px ${bodyFont}`,
+            color: theme.muted,
+            accentColor: theme.accent,
+            lineHeight: 50
+          });
+
+          y += blockH + blockGap;
+        });
+
+      } else if (card.type === 'insight') {
+        // Slide 4: 3 Clean Editorial Bullet Items
+        let y = 194;
+        drawSharpBadge(ctx, PAD_X, y, (card.badge || 'INSIGHT · 한국 시사점').toUpperCase(), {
+          font: `800 26px ${MONO_FONT}`,
+          bg: theme.accent,
+          color: theme.badgeText,
+          padX: 24,
+          height: 52
+        });
+        y += 86;
+
+        y = drawRichText(ctx, card.title || '', PAD_X, y, CONTENT_W, {
+          regularFont: `800 66px ${headFont}`,
+          boldFont: `900 66px ${headFont}`,
+          color: theme.ink,
+          accentColor: theme.accent,
+          lineHeight: 86
+        });
+        y += 48;
+
+        const bullets = (card.bullets || []).slice(0, 3);
+        bullets.forEach((b, idx) => {
+          if (idx > 0) {
+            ctx.save();
+            ctx.strokeStyle = theme.border;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(PAD_X, y);
+            ctx.lineTo(W - PAD_X, y);
+            ctx.stroke();
+            ctx.restore();
+            y += 38;
+          }
+
+          ctx.save();
+          ctx.fillStyle = theme.accent;
+          ctx.fillRect(PAD_X, y + 18, 16, 16);
+          ctx.restore();
+
+          y = drawRichText(ctx, b || '', PAD_X + 40, y, CONTENT_W - 40, {
+            regularFont: `400 38px ${bodyFont}`,
+            boldFont: `800 38px ${bodyFont}`,
+            color: theme.ink,
+            accentColor: theme.accent,
+            lineHeight: 60
+          });
+          y += 38;
+        });
+
+      } else if (card.type === 'archive') {
+        // Slide 5: Archive Note + Question Prompt Card
+        let y = 192;
+        drawSharpBadge(ctx, PAD_X, y, (card.badge || 'ARCHIVE NOTE').toUpperCase(), {
+          font: `800 26px ${MONO_FONT}`,
+          bg: theme.accent,
+          color: theme.badgeText,
+          padX: 24,
+          height: 52
+        });
+        y += 84;
+
+        y = drawRichText(ctx, card.title || '', PAD_X, y, CONTENT_W, {
+          regularFont: `900 72px ${headFont}`,
+          boldFont: `900 72px ${headFont}`,
+          color: theme.ink,
+          accentColor: theme.accent,
+          lineHeight: 94
+        });
+        y += 36;
+
+        y = drawRichText(ctx, card.body || '', PAD_X, y, CONTENT_W, {
+          regularFont: `400 39px ${bodyFont}`,
+          boldFont: `700 39px ${bodyFont}`,
+          color: theme.muted,
+          accentColor: theme.accent,
+          lineHeight: 60
+        });
+
+        const qText = card.question || '';
+        const qLines = layoutRichText(ctx, qText, CONTENT_W - 84, {
+          regularFont: `700 36px ${bodyFont}`,
+          boldFont: `800 36px ${bodyFont}`
+        });
+        const qBoxH = Math.max(198, 94 + qLines.length * 52 + 36);
+        const qBoxY = footerDashY - qBoxH - 92;
+
+        ctx.save();
+        ctx.fillStyle = theme.cardBg;
+        ctx.fillRect(PAD_X, qBoxY, CONTENT_W, qBoxH);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(PAD_X, qBoxY, CONTENT_W, qBoxH);
+        ctx.restore();
+
+        drawSharpBadge(ctx, PAD_X + 36, qBoxY + 32, 'ARCHIVE QUESTION', {
+          font: `800 22px ${MONO_FONT}`,
+          bg: theme.accent,
+          color: theme.badgeText,
+          padX: 18,
+          height: 40
+        });
+
+        drawRichText(ctx, qText, PAD_X + 36, qBoxY + 92, CONTENT_W - 72, {
+          regularFont: `700 36px ${bodyFont}`,
+          boldFont: `800 36px ${bodyFont}`,
+          color: theme.ink,
+          accentColor: theme.accent,
+          lineHeight: 52
+        });
+
+        const srcText = (card.sourceLine && card.sourceLine.trim())
+          ? card.sourceLine.toUpperCase()
+          : 'REF: OFFBEAT INDEX ARCHIVE';
+        ctx.save();
+        ctx.font = `700 22px ${MONO_FONT}`;
+        ctx.fillStyle = theme.muted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(srcText, PAD_X, footerDashY - 42);
+        ctx.restore();
+      }
+    }
+
+    function renderPreview() {
+      const canvas = document.getElementById('cardCanvas');
+      renderSlideToCanvas(canvas, state.activeIndex);
+    }
+
+    // =========================================================================
+    // 📦 ZERO-DEPENDENCY PURE JS ZIP GENERATOR (CRC32 + STORE + UTF-8)
+    // =========================================================================
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createZipBlob(files) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.name);
+        const data = file.data;
+        const crc = crc32(data);
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, data);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        centralParts.push(ch);
+        offset += lh.length + data.length;
+      }
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(',')[1];
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    // =========================================================================
+    // 💾 PNG & ZIP EXPORT HANDLERS
+    // =========================================================================
+    async function exportCurrentCard() {
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const canvas = document.getElementById('cardCanvas');
+        renderSlideToCanvas(canvas, state.activeIndex);
+        const dataUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `offbeat_index_0${state.activeIndex + 1}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`0${state.activeIndex + 1}번 카드 1080×1350 PNG 저장 완료!`);
+      } catch (err) {
+        console.error(err);
+        showToast('이미지 저장 중 오류가 발생했습니다.', '!');
+      }
+    }
+
+    async function exportAllAsZip() {
+      const btns = [document.getElementById('btnExportZipTop'), document.getElementById('btnExportZipBottom')];
+      btns.forEach(b => { b.disabled = true; b.classList.add('opacity-60'); });
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const offscreen = document.createElement('canvas');
+        offscreen.width = 1080;
+        offscreen.height = 1350;
+
+        const zipFiles = [];
+        for (let i = 0; i < state.cards.length; i++) {
+          renderSlideToCanvas(offscreen, i);
+          const dataUrl = offscreen.toDataURL('image/png');
+          zipFiles.push({
+            name: `offbeat_index_0${i + 1}.png`,
+            data: dataUrlToUint8Array(dataUrl)
+          });
+        }
+
+        const zipBlob = createZipBlob(zipFiles);
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'offbeat_index_cards.zip';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast('5장 고화질 PNG가 offbeat_index_cards.zip으로 저장되었습니다!', '📦');
+      } catch (err) {
+        console.error(err);
+        showToast('ZIP 생성 중 오류가 발생했습니다.', '!');
+      } finally {
+        btns.forEach(b => { b.disabled = false; b.classList.remove('opacity-60'); });
+      }
+    }
+
+    // =========================================================================
+    // 🔒 LOCK SCREEN
+    // =========================================================================
+    function isUnlocked() {
+      return localStorage.getItem(UNLOCK_KEY) === '1' || sessionStorage.getItem(UNLOCK_KEY) === '1';
+    }
+
+    function unlockStudio(remember) {
+      if (remember) localStorage.setItem(UNLOCK_KEY, '1');
+      else sessionStorage.setItem(UNLOCK_KEY, '1');
+      const overlay = document.getElementById('lockOverlay');
+      const app = document.getElementById('studioApp');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => overlay.classList.add('hidden'), 280);
+      app.classList.remove('blur-md', 'opacity-0', 'pointer-events-none', 'select-none');
+    }
+
+    function lockStudio() {
+      localStorage.removeItem(UNLOCK_KEY);
+      sessionStorage.removeItem(UNLOCK_KEY);
+      const overlay = document.getElementById('lockOverlay');
+      const app = document.getElementById('studioApp');
+      const pinInput = document.getElementById('pinInput');
+      pinInput.value = '';
+      document.getElementById('pinError').classList.add('hidden');
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => overlay.classList.remove('opacity-0', 'pointer-events-none'));
+      app.classList.add('blur-md', 'opacity-0', 'pointer-events-none', 'select-none');
+      setTimeout(() => pinInput.focus(), 150);
+    }
+
+    function initLockScreen() {
+      const form = document.getElementById('lockForm');
+      const pinInput = document.getElementById('pinInput');
+      const pinError = document.getElementById('pinError');
+      const lockCard = document.getElementById('lockCard');
+      const chkRemember = document.getElementById('chkRememberDevice');
+
+      document.getElementById('btnTogglePinVis').addEventListener('click', () => {
+        pinInput.type = pinInput.type === 'password' ? 'text' : 'password';
+        pinInput.focus();
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (pinInput.value.trim() === STUDIO_PIN) {
+          pinError.classList.add('hidden');
+          unlockStudio(chkRemember.checked);
+        } else {
+          pinError.classList.remove('hidden');
+          lockCard.classList.remove('animate-shake');
+          void lockCard.offsetWidth;
+          lockCard.classList.add('animate-shake');
+          pinInput.select();
+        }
+      });
+
+      document.getElementById('btnManualLock').addEventListener('click', () => {
+        lockStudio();
+        showToast('스튜디오가 잠겼습니다.', '🔒');
+      });
+
+      if (isUnlocked()) unlockStudio(localStorage.getItem(UNLOCK_KEY) === '1');
+      else setTimeout(() => pinInput.focus(), 100);
+    }
+
+    // =========================================================================
+    // 🎛️ STUDIO UI RENDERING (12 THEME CHIPS, TABS, EDITOR, SOURCES, MEDIA GUIDE)
+    // =========================================================================
+    function renderThemeButtons() {
+      const wrap = document.getElementById('themeButtons');
+      const isCustom = Boolean(state.customBg || state.customAccent || state.customInk);
+      wrap.innerHTML = THEMES.map(t => {
+        const active = state.themeId === t.id && !isCustom;
+        return `
+          <button data-theme="${t.id}" class="px-2.5 py-2 rounded-xl border text-[11px] flex items-center gap-2 transition cursor-pointer text-left ${
+            active
+              ? 'bg-zinc-100 text-zinc-950 border-zinc-100 font-bold shadow-sm'
+              : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-600 font-medium'
+          }">
+            <span class="flex items-center -space-x-1 shrink-0">
+              <span class="w-3 h-3 rounded-full ring-1 ring-black/25" style="background:${t.bg};"></span>
+              <span class="w-3 h-3 rounded-full ring-1 ring-black/25" style="background:${t.accent};"></span>
+              <span class="w-3 h-3 rounded-full ring-1 ring-white/20" style="background:${t.ink};"></span>
+            </span>
+            <span class="truncate">${t.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.themeId = btn.dataset.theme;
+          state.customBg = '';
+          state.customAccent = '';
+          state.customInk = '';
+          saveState();
+          syncDesignControls();
+          renderPreview();
+        });
+      });
+    }
+
+    function syncDesignControls() {
+      renderThemeButtons();
+      document.querySelectorAll('.tex-btn').forEach(btn => {
+        const active = btn.dataset.texture === state.texture;
+        btn.className = `tex-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer ${
+          active ? 'bg-zinc-100 text-zinc-950 border-zinc-100 font-bold' : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-600 font-medium'
+        }`;
+      });
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        const active = btn.dataset.font === state.fontMood;
+        btn.className = `font-btn py-1.5 rounded-xl text-[11px] border transition cursor-pointer ${
+          active ? 'bg-zinc-100 text-zinc-950 border-zinc-100 font-bold' : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-zinc-600 font-medium'
+        }`;
+      });
+      const theme = getActiveTheme();
+      document.getElementById('inputCustomBg').value = theme.bg;
+      document.getElementById('inputCustomAccent').value = theme.accent;
+      document.getElementById('inputCustomInk').value = theme.ink;
+    }
+
+    function renderTabs() {
+      const makeHtml = (compact) => state.cards.map((c, idx) => {
+        const active = idx === state.activeIndex;
+        const label = compact ? `0${idx + 1}` : PAGE_LABELS[idx];
+        return `
+          <button data-idx="${idx}" class="py-2 px-1 rounded-xl text-[11px] font-mono-ui font-bold transition cursor-pointer truncate ${
+            active ? 'bg-zinc-100 text-zinc-950 shadow-sm' : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60'
+          }">
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      const previewTabs = document.getElementById('previewSlideTabs');
+      const editorTabs = document.getElementById('editorSlideTabs');
+      previewTabs.innerHTML = makeHtml(false);
+      editorTabs.innerHTML = makeHtml(true);
+
+      [previewTabs, editorTabs].forEach(container => {
+        container.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeIndex = Number(btn.dataset.idx);
+            syncUI();
+          });
+        });
+      });
+    }
+
+    function renderEditor() {
+      const card = state.cards[state.activeIndex];
+      document.getElementById('editorSlideBadge').textContent = PAGE_LABELS[state.activeIndex];
+      const container = document.getElementById('editorFields');
+      const inputCls = 'w-full px-3 py-2 text-xs sm:text-sm bg-zinc-950 border border-zinc-800 focus:border-zinc-500 text-zinc-100 rounded-xl outline-none transition';
+      const labelCls = 'block text-[11px] font-medium text-zinc-400 mb-1';
+
+      let html = '';
+      if (card.type === 'cover') {
+        html = `
+          <div><label class="${labelCls}">표지 헤드라인 (줄바꿈 가능)</label><textarea rows="3" data-field="headline" class="${inputCls} font-bold resize-none">${escapeHtml(card.headline)}</textarea></div>
+          <div><label class="${labelCls}">서브 카피 (1~2줄 요약)</label><textarea rows="2" data-field="subtext" class="${inputCls} resize-none">${escapeHtml(card.subtext)}</textarea></div>
+          <div><label class="${labelCls}">하단 훅 텍스트 (선택)</label><input type="text" data-field="hook" value="${escapeHtml(card.hook || '')}" placeholder="SWIPE TO OPEN DOSSIER →" class="${inputCls} font-mono-ui" /></div>
+        `;
+      } else if (card.type === 'what') {
+        html = `
+          <div><label class="${labelCls}">상단 배지</label><input type="text" data-field="badge" value="${escapeHtml(card.badge)}" class="${inputCls} font-mono-ui" /></div>
+          <div><label class="${labelCls}">2장 소제목</label><textarea rows="2" data-field="title" class="${inputCls} font-bold resize-none">${escapeHtml(card.title)}</textarea></div>
+          <div><label class="${labelCls}">에디토리얼 본문 (빈 줄로 문단 구분, **강조**)</label><textarea rows="6" data-field="body" class="${inputCls} resize-none leading-relaxed">${escapeHtml(card.body || '')}</textarea></div>
+          <div><label class="${labelCls}">하단 핵심 팩트 콜아웃</label><input type="text" data-field="callout" value="${escapeHtml(card.callout || '')}" class="${inputCls}" /></div>
+        `;
+      } else if (card.type === 'why') {
+        html = `
+          <div><label class="${labelCls}">상단 배지</label><input type="text" data-field="badge" value="${escapeHtml(card.badge)}" class="${inputCls} font-mono-ui" /></div>
+          <div><label class="${labelCls}">3장 소제목</label><textarea rows="2" data-field="title" class="${inputCls} font-bold resize-none">${escapeHtml(card.title)}</textarea></div>
+          ${(card.points || []).map((pt, idx) => `
+            <div class="p-3 rounded-xl bg-zinc-950/70 border border-zinc-800 flex flex-col gap-2">
+              <div class="text-[10px] font-mono-ui font-bold uppercase tracking-wider text-zinc-500">POINT 0${idx + 1}</div>
+              <input type="text" data-nested="points" data-idx="${idx}" data-key="label" value="${escapeHtml(pt.label)}" placeholder="포인트 키워드" class="${inputCls} font-bold" />
+              <textarea rows="2" data-nested="points" data-idx="${idx}" data-key="desc" placeholder="배경 또는 숫자 근거" class="${inputCls} resize-none">${escapeHtml(pt.desc)}</textarea>
+            </div>
+          `).join('')}
+        `;
+      } else if (card.type === 'insight') {
+        html = `
+          <div><label class="${labelCls}">상단 배지</label><input type="text" data-field="badge" value="${escapeHtml(card.badge)}" class="${inputCls} font-mono-ui" /></div>
+          <div><label class="${labelCls}">4장 소제목</label><textarea rows="2" data-field="title" class="${inputCls} font-bold resize-none">${escapeHtml(card.title)}</textarea></div>
+          ${(card.bullets || []).map((b, idx) => `
+            <div><label class="${labelCls}">시사점 ${idx + 1} (**관점:** 형식 추천)</label><textarea rows="2" data-array="bullets" data-idx="${idx}" class="${inputCls} resize-none">${escapeHtml(b)}</textarea></div>
+          `).join('')}
+        `;
+      } else if (card.type === 'archive') {
+        html = `
+          <div><label class="${labelCls}">상단 배지</label><input type="text" data-field="badge" value="${escapeHtml(card.badge)}" class="${inputCls} font-mono-ui" /></div>
+          <div><label class="${labelCls}">기억할 한 줄 결론</label><textarea rows="2" data-field="title" class="${inputCls} font-bold resize-none">${escapeHtml(card.title)}</textarea></div>
+          <div><label class="${labelCls}">마무리 코멘트</label><textarea rows="3" data-field="body" class="${inputCls} resize-none">${escapeHtml(card.body)}</textarea></div>
+          <div><label class="${labelCls}">하단 질문 박스 (ARCHIVE QUESTION)</label><textarea rows="2" data-field="question" class="${inputCls} resize-none">${escapeHtml(card.question)}</textarea></div>
+          <div><label class="${labelCls}">하단 출처 표기 (REF: ...)</label><input type="text" data-field="sourceLine" value="${escapeHtml(card.sourceLine || '')}" placeholder="REF: THE GUARDIAN · BBC NEWS" class="${inputCls} font-mono-ui" /></div>
+        `;
+      }
+
+      container.innerHTML = html;
+      container.querySelectorAll('input, textarea').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const t = e.target;
+          if (t.dataset.field) card[t.dataset.field] = t.value;
+          else if (t.dataset.array) card[t.dataset.array][Number(t.dataset.idx)] = t.value;
+          else if (t.dataset.nested) card[t.dataset.nested][Number(t.dataset.idx)][t.dataset.key] = t.value;
+          saveState();
+          renderPreview();
+        });
+      });
+    }
+
+    function renderReferencesPanel() {
+      const list = document.getElementById('referencesList');
+      const refs = Array.isArray(state.sources) ? state.sources : [];
+      document.getElementById('refCountBadge').textContent = `${refs.length} LINKS`;
+
+      if (refs.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500">JSON에 포함된 참고 출처 링크가 없습니다.</p>`;
+        return;
+      }
+
+      list.innerHTML = refs.map(ref => {
+        const label = ref.name || ref.title || ref.url || '참고 링크';
+        return `
+          <a href="${escapeHtml(ref.url || '#')}" target="_blank" rel="noopener noreferrer"
+             class="block p-3 rounded-xl bg-zinc-950/80 hover:bg-zinc-800/80 border border-zinc-800 hover:border-blue-500/50 transition group">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-zinc-100 group-hover:text-blue-300 truncate">${escapeHtml(label)}</span>
+              <span class="text-[10px] font-mono-ui text-zinc-500 group-hover:text-blue-400 shrink-0">OPEN ↗</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function renderMediaGuidePanel() {
+      const panel = document.getElementById('mediaGuidePanel');
+      const mg = state.mediaGuide || {};
+      const tipText = mg.tip || mg.concept || '추천 미디어 가이드가 없습니다.';
+      const videoKws = Array.isArray(mg.videoKeywords) ? mg.videoKeywords : [];
+      const imageKws = Array.isArray(mg.imageKeywords) ? mg.imageKeywords : [];
+
+      panel.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800">
+          <div class="text-[10px] font-mono-ui font-bold uppercase tracking-wider text-blue-400 mb-1">마지막 장(6번 슬라이드/릴스) 연출 팁</div>
+          <p class="text-xs text-zinc-200 leading-relaxed">${escapeHtml(tipText)}</p>
+        </div>
+
+        ${videoKws.length > 0 ? `
+          <div>
+            <div class="text-[11px] font-semibold text-zinc-400 mb-2">🎥 추천 영상 검색어 (YouTube · TikTok)</div>
+            <div class="flex flex-col gap-2">
+              ${videoKws.map(kw => {
+                const q = encodeURIComponent(kw);
+                return `
+                  <div class="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-mono-ui font-semibold text-zinc-200">${escapeHtml(kw)}</span>
+                    <div class="flex items-center gap-1">
+                      <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 transition">YouTube ↗</a>
+                      <a href="https://www.tiktok.com/search?q=${q}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">TikTok ↗</a>
+                      <button data-copy-kw="${escapeHtml(kw)}" class="btn-copy-kw px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-900 hover:bg-zinc-700 text-zinc-400 border border-zinc-700 cursor-pointer">복사</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${imageKws.length > 0 ? `
+          <div>
+            <div class="text-[11px] font-semibold text-zinc-400 mb-2">🖼️ 참고 이미지 검색어 (Unsplash · Google)</div>
+            <div class="flex flex-col gap-2">
+              ${imageKws.map(kw => {
+                const q = encodeURIComponent(kw);
+                return `
+                  <div class="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-mono-ui font-semibold text-zinc-200">${escapeHtml(kw)}</span>
+                    <div class="flex items-center gap-1">
+                      <a href="https://unsplash.com/s/photos/${q}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 transition">Unsplash ↗</a>
+                      <a href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 hover:bg-blue-500/30 text-blue-300 transition">Google IMG ↗</a>
+                      <button data-copy-kw="${escapeHtml(kw)}" class="btn-copy-kw px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-900 hover:bg-zinc-700 text-zinc-400 border border-zinc-700 cursor-pointer">복사</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${mg.aiImagePrompt ? `
+          <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[10px] font-mono-ui font-bold uppercase tracking-wider text-amber-300">✨ AI 이미지 생성용 영문 프롬프트</span>
+              <button id="btnCopyAiImgPrompt" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 cursor-pointer">
+                📋 프롬프트 복사
+              </button>
+            </div>
+            <p class="text-[11px] font-mono-ui text-zinc-300 leading-relaxed">${escapeHtml(mg.aiImagePrompt)}</p>
+          </div>
+        ` : ''}
+      `;
+
+      panel.querySelectorAll('.btn-copy-kw').forEach(btn => {
+        btn.addEventListener('click', () => {
+          copyTextToClipboard(btn.dataset.copyKw);
+          showToast('검색 키워드가 복사되었습니다!', '🔍');
+        });
+      });
+
+      const aiBtn = document.getElementById('btnCopyAiImgPrompt');
+      if (aiBtn) {
+        aiBtn.addEventListener('click', () => {
+          copyTextToClipboard(mg.aiImagePrompt);
+          showToast('AI 이미지 생성 프롬프트가 복사되었습니다!', '✨');
+        });
+      }
+    }
+
+    // =========================================================================
+    // 🤖 SMART EDITORIAL AI PROMPT
+    // =========================================================================
+    function getSmartAIPromptTemplate() {
+      return `너는 해외 트렌드 아카이브 계정 '오프비트 인덱스(@offbeat.index)'의 수석 에디터야.
+아래 [주제/기사]를 바탕으로 인스타그램 5장 카드뉴스, 참고 원문 출처, 그리고 마지막 장에 넣을 추천 미디어/이미지 가이드까지 아래 JSON 형식으로만 출력해 줘.
+
+[작성 규칙]
+1. 톤앤매너: 담백하면서도 호기심을 자극하는 친근한 해요체. 느낌표는 절제해서 사용.
+2. 스토리텔링(핵심): 절대 딱딱한 육하원칙 표(WHO/WHEN/WHERE...)로 나열하지 말고, 누가·언제·어디서·무엇을·어떻게·왜의 핵심 팩트가 2~3번 카드의 매거진 스토리텔링 문장 속에 자연스럽게 녹아들도록 작성해 줘.
+3. 강조 표기: 핵심 키워드나 숫자는 **단어**로 감싸고, 2번 카드 본문은 \\n\\n으로 2문단으로 깔끔하게 나눠줘.
+4. 출처 & 미디어 가이드: 실제 참고할 수 있는 해외 원문 사이트(sources)와, 마지막 보너스 장에 붙이면 좋을 영상·이미지 영어 검색 키워드, 연출 팁, AI 이미지 생성 프롬프트(mediaGuide)를 함께 작성해 줘.
+5. 출력 형식: 앞뒤 설명 없이 순수 JSON 코드블록만 출력.
+
+[JSON 스키마]
+{
+  "fileNo": "FILE NO. 014",
+  "origin": "ORIGIN: LONDON",
+  "tag": "SUBCULTURE · TREND",
+  "cards": [
+    {
+      "page": 1,
+      "type": "cover",
+      "headline": "20자 내외 훅 제목 (줄바꿈 \\n 포함)",
+      "subtext": "트렌드를 1줄로 요약하는 호기심 문장",
+      "hook": "영문 짧은 훅 라벨 (예: UK GEN Z · DUMBPHONE WAVE)"
+    },
+    {
+      "page": 2,
+      "type": "what",
+      "badge": "WHAT · 현지 상황",
+      "title": "2장 매거진 소제목 (줄바꿈 \\n 포함)",
+      "body": "누가·언제·어디서·무엇을·어떻게가 자연스럽게 녹아든 첫 번째 문단 (**강조** 활용)\\n\\n구체적인 현지 장면이나 방식을 설명하는 두 번째 문단",
+      "callout": "핵심 팩트 1줄 요약"
+    },
+    {
+      "page": 3,
+      "type": "why",
+      "badge": "WHY · 뜨는 이유",
+      "title": "3장 소제목",
+      "points": [
+        { "label": "포인트 1 키워드", "desc": "배경이나 수치 근거 1~2줄 (**강조**)" },
+        { "label": "포인트 2 키워드", "desc": "배경이나 수치 근거 1~2줄 (**강조**)" },
+        { "label": "포인트 3 키워드", "desc": "배경이나 수치 근거 1~2줄 (**강조**)" }
+      ]
+    },
+    {
+      "page": 4,
+      "type": "insight",
+      "badge": "INSIGHT · 한국 시사점",
+      "title": "4장 소제목",
+      "bullets": [
+        "**관점 1:** 한국 2030/시장에서의 의미 1~2줄",
+        "**관점 2:** 한국 2030/시장에서의 의미 1~2줄",
+        "**관점 3:** 한국 2030/시장에서의 의미 1~2줄"
+      ]
+    },
+    {
+      "page": 5,
+      "type": "archive",
+      "badge": "ARCHIVE NOTE",
+      "title": "기억할 한 줄 결론",
+      "body": "마무리 코멘트 2문장 + 저장 유도 멘트",
+      "question": "댓글을 유도하는 짧은 질문 1줄",
+      "sourceLine": "REF: 출처매체1 · 출처매체2"
+    }
+  ],
+  "caption": "인스타그램 캡션 (요약 2줄 + 질문 1줄 + 해시태그 5~7개)",
+  "sources": [
+    { "name": "매체명 — 기사 제목", "url": "https://..." }
+  ],
+  "mediaGuide": {
+    "tip": "마지막 보너스 장이나 릴스에 어떤 영상/사진을 붙이면 좋을지 구체적인 연출 팁",
+    "videoKeywords": ["YouTube/TikTok 영어 검색어 1", "영어 검색어 2", "영어 검색어 3"],
+    "imageKeywords": ["Unsplash/Google 영어 검색어 1", "영어 검색어 2", "영어 검색어 3"],
+    "aiImagePrompt": "Directly usable English prompt for generating a matching editorial photo (4:5 ratio)"
+  }
+}
+
+[주제/기사]
+(여기에 해외 기사 본문이나 주제를 붙여넣으세요)`;
+    }
+
+    function applyJsonString(rawText) {
+      const errEl = document.getElementById('jsonError');
+      errEl.classList.add('hidden');
+      try {
+        let cleaned = rawText.trim();
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        const data = JSON.parse(cleaned);
+
+        if (!data || !Array.isArray(data.cards) || data.cards.length !== 5) {
+          throw new Error('cards 배열에 5장의 카드 데이터가 들어 있어야 합니다.');
+        }
+
+        if (data.fileNo) state.fileNo = data.fileNo;
+        if (data.origin) state.origin = data.origin;
+        if (data.tag) state.tag = data.tag;
+        if (typeof data.caption === 'string') state.caption = data.caption;
+        if (Array.isArray(data.sources)) state.sources = data.sources;
+        else if (Array.isArray(data.references)) state.sources = data.references;
+        if (data.mediaGuide && typeof data.mediaGuide === 'object') state.mediaGuide = data.mediaGuide;
+
+        const expectedTypes = ['cover', 'what', 'why', 'insight', 'archive'];
+        state.cards = data.cards.map((c, i) => ({
+          ...c,
+          page: i + 1,
+          type: expectedTypes[i]
+        }));
+        state.activeIndex = 0;
+
+        saveState();
+        syncMetaAndCaptionInputs();
+        syncUI();
+        document.getElementById('jsonModal').classList.add('hidden');
+        showToast('5장 카드뉴스, 출처, 미디어 가이드가 모두 적용되었습니다!', '⚡');
+      } catch (err) {
+        errEl.textContent = `JSON 파싱 오류: ${err.message}`;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function syncMetaAndCaptionInputs() {
+      document.getElementById('inputFileNo').value = state.fileNo || '';
+      document.getElementById('inputOrigin').value = state.origin || '';
+      document.getElementById('inputTag').value = state.tag || '';
+      document.getElementById('inputHandle').value = state.handle || '@offbeat.index';
+      document.getElementById('inputCaption').value = state.caption || '';
+    }
+
+    function syncUI() {
+      renderTabs();
+      renderEditor();
+      syncDesignControls();
+      renderReferencesPanel();
+      renderMediaGuidePanel();
+      renderPreview();
+    }
+
+    function init() {
+      initLockScreen();
+      syncMetaAndCaptionInputs();
+
+      document.getElementById('inputFileNo').addEventListener('input', (e) => { state.fileNo = e.target.value; saveState(); renderPreview(); });
+      document.getElementById('inputOrigin').addEventListener('input', (e) => { state.origin = e.target.value; saveState(); renderPreview(); });
+      document.getElementById('inputTag').addEventListener('input', (e) => { state.tag = e.target.value; saveState(); renderPreview(); });
+      document.getElementById('inputHandle').addEventListener('input', (e) => { state.handle = e.target.value; saveState(); renderPreview(); });
+      document.getElementById('inputCaption').addEventListener('input', (e) => { state.caption = e.target.value; saveState(); });
+
+      document.getElementById('inputCustomBg').addEventListener('input', (e) => {
+        state.customBg = e.target.value; saveState(); renderThemeButtons(); renderPreview();
+      });
+      document.getElementById('inputCustomAccent').addEventListener('input', (e) => {
+        state.customAccent = e.target.value; saveState(); renderThemeButtons(); renderPreview();
+      });
+      document.getElementById('inputCustomInk').addEventListener('input', (e) => {
+        state.customInk = e.target.value; saveState(); renderThemeButtons(); renderPreview();
+      });
+      document.getElementById('btnResetColors').addEventListener('click', () => {
+        state.customBg = ''; state.customAccent = ''; state.customInk = '';
+        saveState(); syncDesignControls(); renderPreview();
+        showToast('선택된 테마의 기본 색상으로 복원했습니다.');
+      });
+
+      document.querySelectorAll('.tex-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.texture = btn.dataset.texture; saveState(); syncDesignControls(); renderPreview(); });
+      });
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.fontMood = btn.dataset.font; saveState(); syncDesignControls(); renderPreview(); });
+      });
+
+      document.getElementById('btnResetDefault').addEventListener('click', () => {
+        state = getDefaultState(); saveState(); syncMetaAndCaptionInputs(); syncUI();
+        showToast('런던 2G 폴더폰 기본 샘플로 복원했습니다.');
+      });
+
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        state.activeIndex = (state.activeIndex - 1 + state.cards.length) % state.cards.length;
+        syncUI();
+      });
+      document.getElementById('btnNext').addEventListener('click', () => {
+        state.activeIndex = (state.activeIndex + 1) % state.cards.length;
+        syncUI();
+      });
+
+      document.getElementById('btnCopyPrompt').addEventListener('click', () => {
+        copyTextToClipboard(getSmartAIPromptTemplate());
+        showToast('오프비트 인덱스 AI 프롬프트가 복사되었습니다!', '📋');
+      });
+      document.getElementById('btnCopyCaption').addEventListener('click', () => {
+        copyTextToClipboard(state.caption || '');
+        showToast('인스타그램 캡션이 복사되었습니다!', '📋');
+      });
+
+      const jsonModal = document.getElementById('jsonModal');
+      const jsonTextarea = document.getElementById('jsonTextarea');
+      document.getElementById('btnOpenJsonModal').addEventListener('click', () => {
+        document.getElementById('jsonError').classList.add('hidden');
+        jsonModal.classList.remove('hidden');
+        jsonTextarea.focus();
+      });
+      document.getElementById('btnCloseJsonModal').addEventListener('click', () => jsonModal.classList.add('hidden'));
+      jsonModal.addEventListener('click', (e) => { if (e.target === jsonModal) jsonModal.classList.add('hidden'); });
+      document.getElementById('btnApplyJson').addEventListener('click', () => applyJsonString(jsonTextarea.value));
+      document.getElementById('btnPasteAndApply').addEventListener('click', async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (!text) { showToast('클립보드가 비어 있습니다.', '!'); return; }
+          jsonTextarea.value = text;
+          applyJsonString(text);
+        } catch (err) {
+          showToast('입력창에 직접 붙여넣기(Ctrl+V / Cmd+V) 후 적용해 주세요.', '!');
+          jsonTextarea.focus();
+        }
+      });
+
+      document.getElementById('btnExportCurrentTop').addEventListener('click', exportCurrentCard);
+      document.getElementById('btnExportCurrentBottom').addEventListener('click', exportCurrentCard);
+      document.getElementById('btnExportZipTop').addEventListener('click', exportAllAsZip);
+      document.getElementById('btnExportZipBottom').addEventListener('click', exportAllAsZip);
+
+      syncUI();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderPreview());
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
